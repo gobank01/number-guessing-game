@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมทายเลข 0-100</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 50%, #a71d2a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #dc3545;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(220, 53, 69, 0.2);
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.5rem;
+            border: 3px solid #dc3545;
+            border-radius: 10px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: #a71d2a;
+            box-shadow: 0 0 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #c82333, #a71d2a);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #dc3545;
+            border: 3px solid #dc3545;
+        }
+
+        .btn-secondary:hover {
+            background: #dc3545;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message.hint-high {
+            background: linear-gradient(135deg, #fff5f5, #ffe0e0);
+            color: #dc3545;
+            border: 2px solid #dc3545;
+        }
+
+        .message.hint-low {
+            background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+            color: #666;
+            border: 2px solid #999;
+        }
+
+        .message.win {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 2px solid #28a745;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px dashed #dc3545;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #dc3545;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .range-display {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .history {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            color: #dc3545;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .history-item {
+            padding: 5px 10px;
+            margin: 3px 0;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .history-item.high {
+            background: #ffe0e0;
+            color: #dc3545;
+        }
+
+        .history-item.low {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #dc3545;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎯 ทายเลข</h1>
+        <p class="subtitle">ทายเลขลับระหว่าง 0 - 100</p>
+        
+        <div class="range-display">
+            ช่วงที่เป็นไปได้: <span id="range">0 - 100</span>
+        </div>
+
+        <div class="input-section">
+            <input type="number" id="guessInput" min="0" max="100" placeholder="ใส่ตัวเลข..." autofocus>
+        </div>
+
+        <button class="btn btn-primary" id="guessBtn" onclick="makeGuess()">ทาย!</button>
+        <button class="btn btn-secondary" onclick="resetGame()">เริ่มใหม่</button>
+
+        <div class="message" id="message">
+            เริ่มทายได้เลย! 🎲
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="attempts">0</div>
+                <div class="stat-label">ครั้งที่ทาย</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="bestScore">-</div>
+                <div class="stat-label">สถิติดีที่สุด</div>
+            </div>
+        </div>
+
+        <div class="history" id="historySection">
+            <div class="history-title">📜 ประวัติการทาย</div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        let secretNumber = Math.floor(Math.random() * 101);
+        let attempts = 0;
+        let minRange = 0;
+        let maxRange = 100;
+        let bestScore = localStorage.getItem('bestScore') || null;
+        let history = [];
+
+        // แสดงสถิติดีที่สุด
+        if (bestScore) {
+            document.getElementById('bestScore').textContent = bestScore;
+        }
+
+        // กด Enter เพื่อทาย
+        document.getElementById('guessInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                makeGuess();
+            }
+        });
+
+        function makeGuess() {
+            const input = document.getElementById('guessInput');
+            const guess = parseInt(input.value);
+            const messageEl = document.getElementById('message');
+
+            if (isNaN(guess) || guess < 0 || guess > 100) {
+                messageEl.textContent = '⚠️ กรุณาใส่ตัวเลขระหว่าง 0-100';
+                messageEl.className = 'message hint-high';
+                return;
+            }
+
+            attempts++;
+            document.getElementById('attempts').textContent = attempts;
+
+            if (guess === secretNumber) {
+                // ชนะ!
+                messageEl.textContent = `🎉 ยินดีด้วย! คำตอบคือ ${secretNumber} คุณใช้ ${attempts} ครั้ง!`;
+                messageEl.className = 'message win';
+                document.getElementById('guessBtn').disabled = true;
+                input.disabled = true;
+
+                // บันทึกสถิติ
+                if (!bestScore || attempts < bestScore) {
+                    bestScore = attempts;
+                    localStorage.setItem('bestScore', bestScore);
+                    document.getElementById('bestScore').textContent = bestScore;
+                }
+
+                // เอฟเฟกต์ confetti
+                createConfetti();
+
+                // เพิ่มประวัติ
+                addHistory(guess, 'win');
+            } else if (guess > secretNumber) {
+                messageEl.textContent = `📉 ${guess} มากเกินไป! ลองเลขที่น้อยกว่า`;
+                messageEl.className = 'message hint-high';
+                if (guess < maxRange) {
+                    maxRange = guess - 1;
+                    updateRange();
+                }
+                addHistory(guess, 'high');
+            } else {
+                messageEl.textContent = `📈 ${guess} น้อยเกินไป! ลองเลขที่มากกว่า`;
+                messageEl.className = 'message hint-low';
+                if (guess > minRange) {
+                    minRange = guess + 1;
+                    updateRange();
+                }
+                addHistory(guess, 'low');
+            }
+
+            input.value = '';
+            input.focus();
+        }
+
+        function updateRange() {
+            document.getElementById('range').textContent = `${minRange} - ${maxRange}`;
+        }
+
+        function addHistory(guess, type) {
+            const historyList = document.getElementById('historyList');
+            const item = document.createElement('div');
+            item.className = `history-item ${type}`;
+            
+            let symbol = '';
+            if (type === 'high') symbol = '⬇️';
+            else if (type === 'low') symbol = '⬆️';
+            else symbol = '✅';
+            
+            item.textContent = `${symbol} ครั้งที่ ${attempts}: ${guess}`;
+            historyList.insertBefore(item, historyList.firstChild);
+        }
+
+        function resetGame() {
+            secretNumber = Math.floor(Math.random() * 101);
+            attempts = 0;
+            minRange = 0;
+            maxRange = 100;
+
+            document.getElementById('attempts').textContent = '0';
+            document.getElementById('guessInput').value = '';
+            document.getElementById('guessInput').disabled = false;
+            document.getElementById('guessBtn').disabled = false;
+            document.getElementById('message').textContent = 'เริ่มทายได้เลย! 🎲';
+            document.getElementById('message').className = 'message';
+            document.getElementById('range').textContent = '0 - 100';
+            document.getElementById('historyList').innerHTML = '';
+            document.getElementById('guessInput').focus();
+        }
+
+        function createConfetti() {
+            const colors = ['#dc3545', '#ffffff', '#c82333', '#ff6b6b', '#a71d2a'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+    </script>
+</body>
+</html>
